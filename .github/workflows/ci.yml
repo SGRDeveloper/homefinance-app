@@ -1,0 +1,28 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: homefinance
+          POSTGRES_PASSWORD: homefinance
+          POSTGRES_DB: homefinance
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U homefinance"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20', cache: 'pnpm' }
+      - uses: pnpm/action-setup@v3
+        with: { version: 9 }
+      - run: pnpm i
+      - run: pnpm db:migrate
+        env:
+          DATABASE_URL: postgres://homefinance:homefinance@localhost:5432/homefinance
+      - run: pnpm lint
+      - run: pnpm test

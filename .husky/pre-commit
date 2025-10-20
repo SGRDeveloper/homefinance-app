@@ -1,0 +1,2 @@
+npm test
+pnpm lint && pnpm -s test && pnpm -s format
